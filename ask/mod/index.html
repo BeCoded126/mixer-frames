@@ -17,14 +17,6 @@ body{background:var(--navy);color:#fff;font:16px/1.5 Montserrat,system-ui,sans-s
 button{font:600 15px/1 Oswald,sans-serif;letter-spacing:.02em;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--navy);background:var(--paper)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px 60px}
-/* gate */
-.gate{max-width:420px;margin:0 auto;padding:60px 20px}
-.gate h1{font:400 42px/1.05 'Permanent Marker',cursive;margin:6px 0 10px}
-.k{font:600 14px/1.2 Oswald,sans-serif;color:var(--teal);margin:0}
-.gate p{color:#c9d0dc;font-size:15px}
-.gate input{width:100%;font:600 18px Montserrat,sans-serif;padding:14px;border-radius:12px;border:2px solid #34456b;background:#fff;color:var(--navy);margin-top:8px}
-.gate button{width:100%;min-height:54px;margin-top:14px;background:var(--mag);color:#fff;font-size:18px}
-.gerr{color:#ff8cc8;font-weight:600;min-height:1.4em;margin-top:10px}
 /* header */
 header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10px;border-bottom:1px solid #22345a}
 .top{display:flex;align-items:center;gap:10px}
@@ -83,19 +75,7 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10p
 </style>
 </head>
 <body>
-<section class="gate" id="gate">
-  <p class="k">Bi-Annual Child &amp; Adolescent Mixer</p>
-  <h1>Moderator questions</h1>
-  <p>Enter the moderator passcode to see audience questions as they come in. This phone will remember it.</p>
-  <form id="gf">
-    <label class="k" for="pass">Passcode</label>
-    <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
-    <button type="submit" id="gbtn">Open the live feed</button>
-    <div class="gerr" id="gerr" role="alert"></div>
-  </form>
-</section>
-
-<div class="wrap" id="app" hidden>
+<div class="wrap" id="app">
   <header>
     <div class="top">
       <h1>Panel questions</h1>
@@ -123,7 +103,6 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10p
     <h2>Options</h2>
     <p id="sheetInfo"></p>
     <button id="refresh">Refresh now</button>
-    <button id="signout">Sign out on this phone</button>
     <button id="clear1">Clear all questions…</button>
     <button class="danger" id="clear2" hidden>Yes, delete every question for good</button>
     <button id="sheetClose">Close</button>
@@ -133,18 +112,14 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10p
 <script>
 {
   const API = "https://mlcivpmqivfcqtukdbji.supabase.co/functions/v1/askpanel";
-  const KEY = "caamPanelPass";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const store = { get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } },
-                  set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} } };
   const TABS = [["queue", "Queue"], ["starred", "Starred"], ["answered", "Answered"], ["hidden", "Hidden"], ["all", "All"]];
-  let popped = new Set(), sig = "", pass = store.get(), qs = [], tab = "queue", newest = true, seen = null, fresh = new Set(), timer = null, readerId = null, ok = true;
+  let popped = new Set(), sig = "", qs = [], tab = "queue", newest = true, seen = null, fresh = new Set(), timer = null, readerId = null, ok = true;
 
   async function call(body) {
-    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, pass }) });
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
-    if (r.status === 401) { const e = new Error(d.message || "That passcode isn't right."); e.auth = true; throw e; }
     if (!r.ok) throw new Error(d.message || "Something went wrong.");
     return d;
   }
@@ -192,7 +167,6 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10p
       const ns = JSON.stringify(d.questions.map((q) => [q.id, q.status, q.updated_at]));
       qs = d.questions; if (ns !== sig) { sig = ns; render(); }
     } catch (e) {
-      if (e.auth) return signOut(e.message);
       setLive(false);
     }
   }
@@ -204,7 +178,7 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10p
   async function setStatus(id, status) {
     const q = qs.find((x) => x.id === id); if (!q) return;
     const prev = q.status; q.status = status; render();
-    try { await call({ action: "set", id, status }); } catch (e) { q.status = prev; render(); if (e.auth) signOut(e.message); }
+    try { await call({ action: "set", id, status }); } catch (e) { q.status = prev; render(); }
   }
   const toggle = (q, s) => q.status === s ? "new" : s;
 
@@ -246,7 +220,6 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10p
   $("sheetClose").addEventListener("click", () => ($("sheet").hidden = true));
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; });
   $("refresh").addEventListener("click", () => { $("sheet").hidden = true; load(); });
-  $("signout").addEventListener("click", () => { $("sheet").hidden = true; signOut(""); });
   $("clear1").addEventListener("click", () => ($("clear2").hidden = false));
   $("clear2").addEventListener("click", async () => {
     $("clear2").disabled = true;
@@ -255,21 +228,8 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10p
     finally { $("clear2").disabled = false; }
   });
 
-  function signOut(msg) {
-    stopPolling(); pass = ""; store.set(""); qs = []; seen = null; sig = "";
-    $("app").hidden = true; $("gate").hidden = false; $("gerr").textContent = msg || ""; $("pass").value = "";
-  }
-  $("gf").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    pass = $("pass").value.trim(); if (!pass) return;
-    $("gbtn").disabled = true; $("gbtn").textContent = "Checking…"; $("gerr").textContent = "";
-    try { await call({ action: "list" }); store.set(pass); enter(); }
-    catch (x) { pass = ""; $("gerr").textContent = x.auth ? x.message : "No connection. Try again."; }
-    finally { $("gbtn").disabled = false; $("gbtn").textContent = "Open the live feed"; }
-  });
-  function enter() { $("gate").hidden = true; $("app").hidden = false; startPolling(); }
-  setInterval(() => { if (!$("app").hidden) render(); }, 30000); // keep "x min ago" fresh
-  if (pass) enter();
+  setInterval(render, 30000); // keep "x min ago" fresh
+  startPolling();
 }
 </script>
 </body>
