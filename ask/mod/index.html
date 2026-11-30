@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E1A30">
+<meta name="robots" content="noindex">
+<title>Panel Questions · Moderators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@500;600&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0E1A30;--navy2:#18284a;--teal:#35D9B4;--mag:#E8279A;--yel:#F5C02E;--pur:#7B3FD6;--paper:#EDEEF0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--navy);color:#fff;font:16px/1.5 Montserrat,system-ui,sans-serif;min-height:100svh;overflow-x:clip}
+button{font:600 15px/1 Oswald,sans-serif;letter-spacing:.02em;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--navy);background:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 60px}
+/* gate */
+.gate{max-width:420px;margin:0 auto;padding:60px 20px}
+.gate h1{font:400 42px/1.05 'Permanent Marker',cursive;margin:6px 0 10px}
+.k{font:600 14px/1.2 Oswald,sans-serif;color:var(--teal);margin:0}
+.gate p{color:#c9d0dc;font-size:15px}
+.gate input{width:100%;font:600 18px Montserrat,sans-serif;padding:14px;border-radius:12px;border:2px solid #34456b;background:#fff;color:var(--navy);margin-top:8px}
+.gate button{width:100%;min-height:54px;margin-top:14px;background:var(--mag);color:#fff;font-size:18px}
+.gerr{color:#ff8cc8;font-weight:600;min-height:1.4em;margin-top:10px}
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--navy);padding:14px 0 10px;border-bottom:1px solid #22345a}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font:400 28px/1 'Permanent Marker',cursive;margin:0;flex:1}
+.live{display:inline-flex;align-items:center;gap:6px;font:600 13px Oswald,sans-serif;color:var(--teal)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(53,217,180,.7);animation:p 1.8s infinite}
+.live.off{color:#ff8cc8}.live.off i{background:#ff8cc8;animation:none}
+@keyframes p{70%{box-shadow:0 0 0 8px rgba(53,217,180,0)}100%{box-shadow:0 0 0 0 rgba(53,217,180,0)}}
+.menu{background:transparent;color:#fff;border:2px solid #34456b;min-width:44px;padding:0 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:var(--navy2);color:#dfe3ea;border:2px solid transparent;min-height:40px;font-size:14px}
+.tab b{display:inline-block;min-width:22px;padding:2px 6px;margin-left:6px;border-radius:99px;background:#2b3d63;color:#fff;font:600 12px Montserrat}
+.tab[aria-pressed=true]{background:var(--paper);color:var(--navy)}
+.tab[aria-pressed=true] b{background:var(--mag)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:#aab3c3;gap:8px}
+.sort{background:transparent;color:#fff;border:2px solid #34456b;min-height:36px;font-size:13px}
+/* list */
+.list{display:grid;gap:12px;margin-top:14px}
+.q{background:var(--paper);color:var(--navy);border-radius:16px;padding:14px 14px 12px;border-left:8px solid var(--teal)}
+.q.pop{animation:in .5s ease}
+.q.starred{border-left-color:var(--yel);box-shadow:0 0 0 3px var(--yel) inset}
+.q.answered{opacity:.62;border-left-color:#8a93a5}
+.q.hidden{opacity:.5;border-left-color:#8a93a5}
+.q.fresh{box-shadow:0 0 0 3px var(--mag)}
+@keyframes in{from{transform:translateY(-8px);opacity:0}}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:#5a6476;margin-bottom:6px}
+.who{font:600 13px Oswald,sans-serif;background:var(--navy);color:#fff;border-radius:99px;padding:3px 10px}
+.who.any{background:#dfe2e8;color:var(--navy)}
+.newtag{font:600 12px Oswald,sans-serif;color:#fff;background:var(--mag);border-radius:99px;padding:2px 8px}
+.text{font-size:18px;font-weight:600;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.acts button{min-height:44px;font-size:14px;padding:0 6px;background:#fff;border:2px solid #d3d7de}
+.acts .on{background:var(--yel);border-color:var(--yel)}
+.acts .ans.on{background:var(--teal);border-color:var(--teal)}
+.empty{text-align:center;color:#aab3c3;padding:50px 10px}
+.empty b{display:block;font:400 26px 'Permanent Marker',cursive;color:#fff;margin-bottom:6px}
+/* reader */
+.reader{position:fixed;inset:0;z-index:20;background:var(--navy);display:flex;flex-direction:column;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.reader[hidden]{display:none}
+.reader .meta{color:#aab3c3}
+.reader .who{background:var(--mag)}
+.rtext{flex:1;overflow:auto;font:600 clamp(24px,6.5vw,40px)/1.35 Montserrat,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0}
+.rbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rbar button{min-height:54px;font-size:16px}
+.rbar .go{background:var(--teal)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(5,10,20,.7);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--paper);color:var(--navy);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.sheet h2{font:600 20px Oswald,sans-serif;margin:0 0 4px}
+.sheet p{margin:0 0 4px;font-size:14px;color:#3a4458}
+.sheet button{min-height:50px;background:#fff;border:2px solid #d3d7de}
+.sheet .danger{background:#b4146f;color:#fff;border-color:#b4146f}
+@media (prefers-reduced-motion:reduce){.q.pop{animation:none}.live i{animation:none}}
+</style>
+</head>
+<body>
+<section class="gate" id="gate">
+  <p class="k">Bi-Annual Child &amp; Adolescent Mixer</p>
+  <h1>Moderator questions</h1>
+  <p>Enter the moderator passcode to see audience questions as they come in. This phone will remember it.</p>
+  <form id="gf">
+    <label class="k" for="pass">Passcode</label>
+    <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+    <button type="submit" id="gbtn">Open the live feed</button>
+    <div class="gerr" id="gerr" role="alert"></div>
+  </form>
+</section>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div class="top">
+      <h1>Panel questions</h1>
+      <span class="live" id="live"><i></i><span id="liveTxt">Live</span></span>
+      <button class="menu" id="menuBtn" aria-label="More options">•••</button>
+    </div>
+    <div class="tabs" role="toolbar" aria-label="Filter questions" id="tabs"></div>
+    <div class="bar"><span id="sub">Tap a question to read it big.</span><button class="sort" id="sort">Newest first</button></div>
+  </header>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-label="Question">
+  <div class="meta" id="rmeta"></div>
+  <div class="rtext" id="rtext"></div>
+  <div class="rbar">
+    <button id="rclose">Close</button>
+    <button id="rstar">★ Star</button>
+    <button class="go" id="rdone">Done · Next</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="in">
+    <h2>Options</h2>
+    <p id="sheetInfo"></p>
+    <button id="refresh">Refresh now</button>
+    <button id="signout">Sign out on this phone</button>
+    <button id="clear1">Clear all questions…</button>
+    <button class="danger" id="clear2" hidden>Yes, delete every question for good</button>
+    <button id="sheetClose">Close</button>
+  </div>
+</div>
+
+<script>
+{
+  const API = "https://mlcivpmqivfcqtukdbji.supabase.co/functions/v1/askpanel";
+  const KEY = "caamPanelPass";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = { get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } },
+                  set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} } };
+  const TABS = [["queue", "Queue"], ["starred", "Starred"], ["answered", "Answered"], ["hidden", "Hidden"], ["all", "All"]];
+  let popped = new Set(), sig = "", pass = store.get(), qs = [], tab = "queue", newest = true, seen = null, fresh = new Set(), timer = null, readerId = null, ok = true;
+
+  async function call(body) {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, pass }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { const e = new Error(d.message || "That passcode isn't right."); e.auth = true; throw e; }
+    if (!r.ok) throw new Error(d.message || "Something went wrong.");
+    return d;
+  }
+
+  const inTab = (q, t) => t === "all" ? true : t === "queue" ? (q.status === "new" || q.status === "starred") : q.status === t;
+  function ago(iso) {
+    const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 50) return "just now"; if (s < 3600) return Math.round(s / 60) + " min ago";
+    return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  function meta(q) {
+    const any = !q.for_who || q.for_who === "Any panelist";
+    return `<span class="who${any ? " any" : ""}">${esc(any ? "Any panelist" : "For " + q.for_who)}</span><span>${esc(ago(q.created_at))}</span>` +
+      (fresh.has(q.id) ? `<span class="newtag">New</span>` : "");
+  }
+  function render() {
+    $("tabs").innerHTML = TABS.map(([k, l]) => `<button class="tab" data-t="${k}" aria-pressed="${tab === k}">${l}<b>${qs.filter((q) => inTab(q, k)).length}</b></button>`).join("");
+    let rows = qs.filter((q) => inTab(q, tab));
+    if (tab === "queue") rows.sort((a, b) => (b.status === "starred") - (a.status === "starred") || (newest ? b.created_at.localeCompare(a.created_at) : a.created_at.localeCompare(b.created_at)));
+    else rows.sort((a, b) => newest ? b.created_at.localeCompare(a.created_at) : a.created_at.localeCompare(b.created_at));
+    const newCount = qs.filter((q) => q.status === "new").length;
+    document.title = (newCount ? `(${newCount}) ` : "") + "Panel Questions";
+    $("list").innerHTML = rows.length ? rows.map((q) => `
+      <article class="q ${q.status}${fresh.has(q.id) ? " fresh" : ""}${fresh.has(q.id) && !popped.has(q.id) ? " pop" : ""}" data-id="${esc(q.id)}">
+        <div class="meta">${meta(q)}</div>
+        <p class="text" data-open="1">${esc(q.question)}</p>
+        <div class="acts">
+          <button data-a="read">Read</button>
+          <button data-a="star" class="${q.status === "starred" ? "on" : ""}">${q.status === "starred" ? "★ Starred" : "☆ Star"}</button>
+          <button data-a="answered" class="ans ${q.status === "answered" ? "on" : ""}">${q.status === "answered" ? "✓ Done" : "Done"}</button>
+          <button data-a="hide">${q.status === "hidden" ? "Restore" : "Hide"}</button>
+        </div>
+      </article>`).join("")
+      : `<div class="empty"><b>${tab === "queue" ? "Waiting for questions" : "Nothing here yet"}</b>${tab === "queue" ? "New questions pop in here on their own — no need to refresh." : "Questions you move here will show up in this tab."}</div>`;
+    rows.forEach((q) => { if (fresh.has(q.id)) popped.add(q.id); });
+    if (readerId) fillReader();
+  }
+
+  async function load() {
+    try {
+      const d = await call({ action: "list" });
+      const ids = new Set(d.questions.map((q) => q.id));
+      if (seen) for (const q of d.questions) if (!seen.has(q.id)) { fresh.add(q.id); setTimeout(() => { fresh.delete(q.id); render(); }, 20000); }
+      seen = ids; setLive(true);
+      const ns = JSON.stringify(d.questions.map((q) => [q.id, q.status, q.updated_at]));
+      qs = d.questions; if (ns !== sig) { sig = ns; render(); }
+    } catch (e) {
+      if (e.auth) return signOut(e.message);
+      setLive(false);
+    }
+  }
+  function setLive(v) { ok = v; $("live").classList.toggle("off", !v); $("liveTxt").textContent = v ? "Live" : "Reconnecting"; }
+  function startPolling() { stopPolling(); load(); timer = setInterval(() => { if (!document.hidden) load(); }, 4000); }
+  function stopPolling() { if (timer) clearInterval(timer); timer = null; }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && timer) load(); });
+
+  async function setStatus(id, status) {
+    const q = qs.find((x) => x.id === id); if (!q) return;
+    const prev = q.status; q.status = status; render();
+    try { await call({ action: "set", id, status }); } catch (e) { q.status = prev; render(); if (e.auth) signOut(e.message); }
+  }
+  const toggle = (q, s) => q.status === s ? "new" : s;
+
+  $("list").addEventListener("click", (e) => {
+    const card = e.target.closest(".q"); if (!card) return;
+    const q = qs.find((x) => x.id === card.dataset.id); if (!q) return;
+    const a = e.target.closest("button")?.dataset.a;
+    if (a === "star") setStatus(q.id, toggle(q, "starred"));
+    else if (a === "answered") setStatus(q.id, toggle(q, "answered"));
+    else if (a === "hide") setStatus(q.id, toggle(q, "hidden"));
+    else if (a === "read" || e.target.closest("[data-open]")) openReader(q.id);
+  });
+  $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { tab = b.dataset.t; render(); window.scrollTo({ top: 0 }); } });
+  $("sort").addEventListener("click", () => { newest = !newest; $("sort").textContent = newest ? "Newest first" : "Oldest first"; render(); });
+
+  function openReader(id) { readerId = id; $("reader").hidden = false; fillReader(); }
+  function fillReader() {
+    const q = qs.find((x) => x.id === readerId); if (!q) { closeReader(); return; }
+    $("rmeta").innerHTML = meta(q); $("rtext").textContent = q.question;
+    $("rstar").textContent = q.status === "starred" ? "★ Starred" : "☆ Star";
+  }
+  function closeReader() { readerId = null; $("reader").hidden = true; }
+  $("rclose").addEventListener("click", closeReader);
+  $("rstar").addEventListener("click", () => { const q = qs.find((x) => x.id === readerId); if (q) setStatus(q.id, toggle(q, "starred")); });
+  $("rdone").addEventListener("click", () => {
+    const q = qs.find((x) => x.id === readerId); if (!q) return;
+    const order = [...$("list").querySelectorAll(".q")].map((el) => el.dataset.id);
+    const next = order[order.indexOf(q.id) + 1];
+    setStatus(q.id, "answered");
+    if (next && next !== q.id) openReader(next); else closeReader();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeReader(); $("sheet").hidden = true; } });
+
+  $("menuBtn").addEventListener("click", () => {
+    const c = (s) => qs.filter((q) => q.status === s).length;
+    $("sheetInfo").textContent = `${qs.length} total · ${c("new")} new · ${c("starred")} starred · ${c("answered")} answered · ${c("hidden")} hidden`;
+    $("clear2").hidden = true; $("sheet").hidden = false;
+  });
+  $("sheetClose").addEventListener("click", () => ($("sheet").hidden = true));
+  $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; });
+  $("refresh").addEventListener("click", () => { $("sheet").hidden = true; load(); });
+  $("signout").addEventListener("click", () => { $("sheet").hidden = true; signOut(""); });
+  $("clear1").addEventListener("click", () => ($("clear2").hidden = false));
+  $("clear2").addEventListener("click", async () => {
+    $("clear2").disabled = true;
+    try { await call({ action: "clear" }); qs = []; seen = new Set(); render(); $("sheet").hidden = true; }
+    catch (e) { $("sheetInfo").textContent = e.message; }
+    finally { $("clear2").disabled = false; }
+  });
+
+  function signOut(msg) {
+    stopPolling(); pass = ""; store.set(""); qs = []; seen = null; sig = "";
+    $("app").hidden = true; $("gate").hidden = false; $("gerr").textContent = msg || ""; $("pass").value = "";
+  }
+  $("gf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    pass = $("pass").value.trim(); if (!pass) return;
+    $("gbtn").disabled = true; $("gbtn").textContent = "Checking…"; $("gerr").textContent = "";
+    try { await call({ action: "list" }); store.set(pass); enter(); }
+    catch (x) { pass = ""; $("gerr").textContent = x.auth ? x.message : "No connection. Try again."; }
+    finally { $("gbtn").disabled = false; $("gbtn").textContent = "Open the live feed"; }
+  });
+  function enter() { $("gate").hidden = true; $("app").hidden = false; startPolling(); }
+  setInterval(() => { if (!$("app").hidden) render(); }, 30000); // keep "x min ago" fresh
+  if (pass) enter();
+}
+</script>
+</body>
+</html>
